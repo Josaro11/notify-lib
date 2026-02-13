@@ -18,6 +18,10 @@ Configuración 100% mediante código Java (sin YAML ni frameworks).
 - Compatible con cualquier proyecto Java (con o sin framework)
 
 ---
+## Requisitos
+-Java 21
+-Maven 3.9+
+---
 
 ## Arquitectura
 
@@ -46,7 +50,9 @@ El core no depende de proveedores externos.
 - 
 ---
 
-Cómo Extender la Librería
+
+---
+## Cómo Extender la Librería
 Agregar un nuevo proveedor de Email
 public final class CustomEmailAdapter implements IEmailProviderPort {
 
@@ -65,12 +71,33 @@ public final class CustomEmailAdapter implements IEmailProviderPort {
  .email(new CustomEmailAdapter("API_KEY"))
 
 ---
-Agregar un nuevo canal (ej. Slack)
+## Agregar un nuevo canal (ej. Slack)
 Crear SlackRequest
 Crear ISlackProviderPort
 Crear SlackSender implements ChannelSender
 Registrar en el Builder
 
+---
+## Configuración (por canal y proveedor)
+La configuración se hace siempre con Java:
+- .email(...)
+- .sms(...)
+- .push(...)
+
+ Ejm 1 Email (un proveedor)
+
+IEmailProviderPort sendGrid = new SendGridEmailAdapter("SENDGRID_API_KEY"); // ejemplo adapter real
+NotificationClient client = NotificationClient.builder()
+.email(sendGrid)
+.build();
+
+Ejm 2 2) Email (múltiples proveedores + fallback automático)
+IEmailProviderPort sendGrid = new SendGridEmailAdapter("SG_KEY");
+IEmailProviderPort mailgun  = new MailgunEmailAdapter("MG_KEY");
+
+NotificationClient client = NotificationClient.builder()
+.email(sendGrid, mailgun) // fallback: intenta SendGrid, si falla intenta Mailgun
+.build();
 ---
 ##  Ejemplo de Uso
 
